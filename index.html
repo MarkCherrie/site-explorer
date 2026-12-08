@@ -612,7 +612,7 @@ const OSM_TURBINES = (() => {
 
 // ---------------------------------------------------------------- settings
 const WCS = "https://ows.emodnet-bathymetry.eu/wcs";
-const COVERAGE = "emodnet:mean";
+const COVERAGE = "emodnet__mean";   // WCS 2.0.1 coverage id (the 1.0.0 service, "emodnet:mean", was retired)
 const NATIVE_RES = 1 / 960;                 // EMODnet DTM grid, degrees (~115 m)
 const COVER = { w: -70.5, e: 43, s: 11, n: 90 };
 const MAX_CELLS = 2_000_000;                // guard against huge downloads
@@ -1028,9 +1028,9 @@ async function download() {
   if (g.cols < 4 || g.rows < 4) return status("Box is too small — make it larger.", true);
   if (g.cols * g.rows > MAX_CELLS) return status(`Grid too large (${(g.cols * g.rows).toLocaleString()} cells). Lower the detail or shrink the box.`, true);
 
-  const url = `${WCS}?service=wcs&version=1.0.0&request=getcoverage&coverage=${COVERAGE}` +
-    `&crs=EPSG:4326&BBOX=${b.w},${b.s},${b.e},${b.n}&format=image/tiff&interpolation=nearest` +
-    `&resx=${g.res}&resy=${g.res}`;
+  // WCS 2.0.1: the area as Lat/Long subsets, the grid size by scaling to cols × rows
+  const url = `${WCS}?service=WCS&version=2.0.1&request=GetCoverage&coverageId=${COVERAGE}&format=image/tiff` +
+    `&subset=Lat(${b.s},${b.n})&subset=Long(${b.w},${b.e})&scaleSize=i(${g.cols}),j(${g.rows})`;
 
   $("go").disabled = true;
   $("go").textContent = "Rendering…";
